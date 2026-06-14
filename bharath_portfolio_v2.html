@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>C Bharath — Backend Developer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#080b14;--surface:#0d1120;--card:#111827;
+      --border:rgba(255,255,255,0.06);
+      --accent:#7c6eff;--cyan:#22d3ee;--pink:#f472b6;
+      --text:#e2e8f0;--muted:#64748b;--white:#fff;
+      --grad:linear-gradient(135deg,#7c6eff,#22d3ee);
+      --grad2:linear-gradient(135deg,#f472b6,#7c6eff);
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;overflow-x:hidden;line-height:1.65}
+    #bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 2.5rem;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(24px);background:rgba(8,11,20,.88);border-bottom:1px solid var(--border);transition:all .3s}
+    .logo{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .nav-links{display:flex;gap:2rem;list-style:none}
+    .nav-links a{color:var(--muted);text-decoration:none;font-size:.88rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;transition:color .3s;position:relative;padding-bottom:4px}
+    .nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--grad);border-radius:2px;transition:width .3s}
+    .nav-links a:hover{color:var(--white)}
+    .nav-links a:hover::after{width:100%}
+    .nav-cta{background:var(--grad);color:#fff;border:none;padding:.55rem 1.4rem;border-radius:50px;font-size:.85rem;font-weight:600;text-decoration:none;transition:all .3s;font-family:'Space Grotesk',sans-serif}
+    .nav-cta:hover{opacity:.85;transform:translateY(-2px);box-shadow:0 6px 20px rgba(124,110,255,.5)}
+    .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;z-index:200}
+    .hamburger span{width:24px;height:2px;background:var(--text);border-radius:2px;transition:all .3s}
+    .mobile-menu{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(8,11,20,.97);z-index:150;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem}
+    .mobile-menu.open{display:flex}
+    .mobile-menu a{color:var(--text);text-decoration:none;font-family:'Syne',sans-serif;font-size:2rem;font-weight:700;transition:color .2s}
+    .mobile-menu a:hover{color:var(--accent)}
+
+    /* HERO */
+    #hero{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:8rem 2rem 4rem;position:relative;z-index:1}
+    .hero-inner{display:grid;grid-template-columns:1.1fr 1fr;gap:5rem;align-items:center;max-width:1150px;width:100%}
+    .hero-text{animation:fadeSlideLeft .9s ease both}
+    .eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:1.1rem;display:flex;align-items:center;gap:.7rem}
+    .eyebrow::before{content:'';width:36px;height:2px;background:var(--grad);border-radius:2px;display:inline-block}
+    .hero-name{font-family:'Syne',sans-serif;font-size:clamp(3.2rem,6vw,5.5rem);font-weight:800;line-height:1.02;color:var(--white);margin-bottom:.4rem}
+    .hero-name .grad{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .hero-role{font-size:1.15rem;color:var(--muted);margin-bottom:1.6rem;font-weight:400}
+    .hero-desc{font-size:1rem;color:var(--muted);max-width:460px;margin-bottom:2.5rem;line-height:1.8}
+    .ctas{display:flex;gap:1rem;flex-wrap:wrap}
+    .btn{padding:.85rem 2rem;border-radius:50px;font-size:.95rem;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;transition:all .3s;font-family:'Space Grotesk',sans-serif}
+    .btn-primary{background:var(--grad);border:none;color:#fff;box-shadow:0 6px 24px rgba(124,110,255,.4)}
+    .btn-primary:hover{transform:translateY(-3px);box-shadow:0 10px 36px rgba(124,110,255,.6);color:#fff}
+    .btn-ghost{background:transparent;border:1.5px solid rgba(255,255,255,.12);color:var(--text)}
+    .btn-ghost:hover{border-color:var(--accent);background:rgba(124,110,255,.08);transform:translateY(-2px);color:var(--text)}
+
+    /* Photo */
+    .hero-photo-wrap{display:flex;justify-content:center;animation:fadeSlideRight .9s ease .2s both}
+    .photo-ring-outer{position:relative;width:500px;height:500px}
+    .ring-spin{position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 0deg,#7c6eff,#22d3ee,#f472b6,#7c6eff);animation:spin 6s linear infinite;z-index:0}
+.ring-mask{
+    display:none;
+}
+.photo-img{
+    position:absolute;
+    top:10px;
+    left:10px;
+    width:480px;
+    height:480px;
+    border-radius:50%;
+    object-fit:cover;
+    object-position:center center;
+    z-index:2;
+    filter:brightness(1.06) contrast(1.04);
+}    .avail-badge{position:absolute;bottom:16px;right:-28px;background:rgba(13,17,32,.97);border:1.5px solid rgba(34,211,238,.3);border-radius:14px;padding:.65rem 1.1rem;font-size:.8rem;font-weight:600;color:var(--white);z-index:3;backdrop-filter:blur(12px);animation:floatBadge 3.5s ease-in-out infinite;white-space:nowrap}
+    .avail-badge .dot{display:inline-block;width:8px;height:8px;background:#22c55e;border-radius:50%;margin-right:7px;animation:blink 1.4s infinite}
+    .exp-badge{position:absolute;top:16px;left:-28px;background:rgba(13,17,32,.97);border:1.5px solid rgba(124,110,255,.35);border-radius:14px;padding:.65rem 1.1rem;font-size:.8rem;font-weight:600;color:var(--white);z-index:3;backdrop-filter:blur(12px);animation:floatBadge2 3s ease-in-out infinite .5s;white-space:nowrap}
+    .exp-badge i{color:var(--accent);margin-right:5px}
+
+    /* SECTION BASE */
+    section{padding:6rem 2rem;position:relative;z-index:1}
+    .sec-inner{max-width:1150px;margin:0 auto}
+    .sec-label{font-size:.76rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:.5rem}
+    .sec-title{font-family:'Syne',sans-serif;font-size:clamp(2rem,3.5vw,3rem);font-weight:800;color:var(--white);margin-bottom:3rem;line-height:1.15}
+    .sec-title span{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+    /* ABOUT */
+    #about{background:var(--surface)}
+    .about-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:5rem;align-items:start}
+    .about-text p{color:var(--muted);margin-bottom:1.2rem;line-height:1.85;font-size:1.01rem}
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+    .stat-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.6rem;text-align:center;transition:all .35s;cursor:default}
+    .stat-card:hover{border-color:var(--accent);transform:translateY(-6px);box-shadow:0 16px 40px rgba(124,110,255,.12)}
+    .stat-num{font-family:'Syne',sans-serif;font-size:2.4rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block}
+    .stat-lbl{font-size:.82rem;color:var(--muted);margin-top:.3rem}
+
+    /* SKILLS */
+    #skills{background:var(--bg)}
+    .skills-outer{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.6rem}
+    .skill-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.8rem 2rem;transition:all .35s}
+    .skill-box:hover{border-color:var(--accent);transform:translateY(-5px);box-shadow:0 16px 40px rgba(124,110,255,.1)}
+    .skill-cat-title{font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:1.3rem}
+    .tags{display:flex;flex-wrap:wrap;gap:.5rem}
+    .tag{background:rgba(124,110,255,.1);border:1px solid rgba(124,110,255,.2);color:var(--text);padding:.32rem .85rem;border-radius:50px;font-size:.83rem;font-weight:500;display:flex;align-items:center;gap:.45rem;transition:all .25s}
+    .tag:hover{background:rgba(124,110,255,.22);border-color:var(--accent);transform:translateY(-2px)}
+    .tag img{width:16px;height:16px;object-fit:contain}
+    .tag i{color:var(--accent);font-size:.85rem}
+
+    /* Tech icons */
+    .tech-strip{margin-top:3.5rem;padding-top:3rem;border-top:1px solid var(--border)}
+    .tech-strip-title{text-align:center;font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:2rem;font-weight:600}
+    .tech-icons{display:flex;gap:2.2rem;align-items:center;justify-content:center;flex-wrap:wrap}
+    .tech-icon{display:flex;flex-direction:column;align-items:center;gap:.55rem;transition:transform .3s;cursor:default}
+    .tech-icon:hover{transform:translateY(-8px)}
+    .tech-icon img{width:48px;height:48px;object-fit:contain;transition:filter .3s;filter:drop-shadow(0 0 0 transparent)}
+    .tech-icon:hover img{filter:drop-shadow(0 4px 12px rgba(124,110,255,.5))}
+    .tech-icon span{font-size:.73rem;color:var(--muted);font-weight:500;white-space:nowrap}
+
+    /* PROJECTS */
+    #projects{background:var(--surface)}
+    .proj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:1.8rem}
+    .proj-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:2rem;transition:all .35s;position:relative;overflow:hidden}
+    .proj-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad);transform:scaleX(0);transition:transform .45s ease;transform-origin:left}
+    .proj-card:hover::before{transform:scaleX(1)}
+    .proj-card:hover{border-color:rgba(124,110,255,.35);transform:translateY(-8px);box-shadow:0 24px 56px rgba(124,110,255,.14)}
+    .proj-icon{width:52px;height:52px;border-radius:16px;background:rgba(124,110,255,.12);border:1px solid rgba(124,110,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:1.2rem}
+    .proj-title{font-family:'Syne',sans-serif;font-size:1.22rem;font-weight:700;color:var(--white);margin-bottom:.3rem}
+    .proj-year{font-size:.76rem;color:var(--accent);font-weight:600;margin-bottom:.85rem}
+    .proj-desc{color:var(--muted);font-size:.92rem;line-height:1.75;margin-bottom:1.2rem}
+    .proj-points{list-style:none;margin-bottom:1.3rem}
+    .proj-points li{color:var(--muted);font-size:.86rem;line-height:1.7;padding:.18rem 0 .18rem 1.1rem;position:relative}
+    .proj-points li::before{content:'▸';position:absolute;left:0;color:var(--accent)}
+    .proj-tech{display:flex;flex-wrap:wrap;gap:.4rem}
+    .tech-chip{background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.18);color:var(--cyan);padding:.22rem .7rem;border-radius:50px;font-size:.76rem;font-weight:500}
+
+    /* EXPERIENCE / TIMELINE */
+    #experience{background:var(--bg)}
+    .timeline{position:relative;padding-left:2.2rem}
+    .timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--accent),var(--cyan));border-radius:2px}
+    .tl-item{position:relative;margin-bottom:2.8rem;padding-left:1.8rem}
+    .tl-item::before{content:'';position:absolute;left:-2.6rem;top:8px;width:16px;height:16px;border-radius:50%;background:var(--grad);border:3px solid var(--bg);box-shadow:0 0 0 3px rgba(124,110,255,.25)}
+    .tl-role{font-family:'Syne',sans-serif;font-size:1.12rem;font-weight:700;color:var(--white)}
+    .tl-org{color:var(--accent);font-size:.9rem;font-weight:500}
+    .tl-period{color:var(--muted);font-size:.8rem;margin:.2rem 0 .85rem}
+    .tl-body{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.2rem 1.5rem}
+    .tl-body ul{list-style:none}
+    .tl-body li{color:var(--muted);font-size:.91rem;line-height:1.72;padding:.22rem 0 .22rem 1.1rem;position:relative}
+    .tl-body li::before{content:'▸';position:absolute;left:0;color:var(--accent)}
+
+    /* EDUCATION */
+    #education{background:var(--surface)}
+    .edu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem}
+    .edu-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.8rem;transition:all .35s}
+    .edu-card:hover{border-color:var(--accent);transform:translateY(-5px);box-shadow:0 14px 36px rgba(124,110,255,.1)}
+    .edu-icon{font-size:2rem;margin-bottom:.9rem}
+    .edu-degree{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--white);margin-bottom:.3rem}
+    .edu-inst{color:var(--cyan);font-size:.85rem;font-weight:500;margin-bottom:.5rem}
+    .edu-detail{color:var(--muted);font-size:.83rem}
+    .edu-score{display:inline-block;margin-top:1rem;background:rgba(124,110,255,.12);border:1px solid rgba(124,110,255,.25);border-radius:50px;padding:.28rem .95rem;font-size:.82rem;font-weight:600;color:var(--accent)}
+
+    /* CERTS */
+    #certifications{background:var(--bg)}
+    .cert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.2rem}
+    .cert-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.4rem 1.7rem;display:flex;align-items:center;gap:1.1rem;transition:all .3s}
+    .cert-card:hover{border-color:var(--accent);transform:translateX(6px);box-shadow:0 8px 28px rgba(124,110,255,.1)}
+    .cert-icon{font-size:2rem;flex-shrink:0}
+    .cert-name{font-size:.93rem;font-weight:600;color:var(--white)}
+    .cert-issuer{font-size:.78rem;color:var(--muted);margin-top:.2rem}
+    .cert-badge{margin-left:auto;font-size:.7rem;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.25);color:var(--cyan);padding:.2rem .75rem;border-radius:50px;white-space:nowrap}
+
+    /* CONTACT */
+    #contact{background:var(--surface)}
+    .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
+    .contact-text p{color:var(--muted);line-height:1.85;margin-bottom:2rem;font-size:1.01rem}
+    .contact-links{display:flex;flex-direction:column;gap:.9rem}
+    .c-link{display:flex;align-items:center;gap:.9rem;color:var(--text);text-decoration:none;padding:1rem 1.4rem;background:var(--card);border:1px solid var(--border);border-radius:14px;font-size:.92rem;transition:all .3s}
+    .c-link:hover{border-color:var(--accent);transform:translateX(5px);background:rgba(124,110,255,.06);color:var(--text)}
+    .c-link-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+    .contact-form{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:2.2rem}
+    .form-group{margin-bottom:1.2rem}
+    .form-label{display:block;font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:.5rem;letter-spacing:.06em;text-transform:uppercase}
+    .form-input,.form-textarea{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:.78rem 1.1rem;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:.94rem;outline:none;transition:border-color .3s}
+    .form-input:focus,.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,110,255,.12)}
+    .form-textarea{resize:vertical;min-height:110px}
+
+    /* FOOTER */
+    footer{background:var(--bg);border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;color:var(--muted);font-size:.84rem;position:relative;z-index:1}
+    .footer-socials{display:flex;justify-content:center;gap:1.2rem;margin-bottom:1.2rem}
+    .footer-socials a{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1rem;text-decoration:none;transition:all .3s}
+    .footer-socials a:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px)}
+    .grad-text{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700}
+
+    /* ANIMATIONS */
+    @keyframes fadeSlideLeft{from{opacity:0;transform:translateX(-45px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes fadeSlideRight{from{opacity:0;transform:translateX(45px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    @keyframes floatBadge{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+    @keyframes floatBadge2{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+    .reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease,transform .7s ease}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+    .reveal-d1{transition-delay:.1s}.reveal-d2{transition-delay:.2s}.reveal-d3{transition-delay:.3s}.reveal-d4{transition-delay:.4s}
+
+    /* RESPONSIVE */
+    @media(max-width:900px){
+      .hero-inner{grid-template-columns:1fr;text-align:center;gap:3rem}
+      .hero-photo-wrap{order:-1}
+      .photo-ring-outer{width:260px;height:260px}
+      .avail-badge{right:-10px;font-size:.72rem}.exp-badge{left:-10px;font-size:.72rem}
+      .eyebrow,.ctas{justify-content:center}
+      .hero-desc{margin:0 auto 2.5rem}
+      .about-grid,.contact-grid{grid-template-columns:1fr}
+      nav{padding:1rem 1.5rem}
+      .nav-links{display:none}
+      .nav-cta{display:none}
+      .hamburger{display:flex}
+    }
+    @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="closeMobile()">About</a>
+  <a href="#skills" onclick="closeMobile()">Skills</a>
+  <a href="#projects" onclick="closeMobile()">Projects</a>
+  <a href="#experience" onclick="closeMobile()">Experience</a>
+  <a href="#education" onclick="closeMobile()">Education</a>
+  <a href="#contact" onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Bharath</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="mailto:bharath6202@gmail.com" class="nav-cta">Hire Me</a>
+  <div class="hamburger" id="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="eyebrow">Backend Developer &amp; CSE Fresher</div>
+      <h1 class="hero-name">C <span class="grad">Bharath</span></h1>
+      <p class="hero-role">Java &nbsp;·&nbsp; Spring Boot &nbsp;·&nbsp; REST APIs &nbsp;·&nbsp; MySQL</p>
+      <p class="hero-desc">Final-year CSE student crafting robust backend systems. Passionate about clean architecture, RESTful design, and turning complex problems into elegant, scalable solutions.</p>
+      <div class="ctas">
+        <a href="#projects" class="btn btn-primary"><i class="fas fa-rocket" style="margin-right:.5rem"></i>View Projects</a>
+        <a href="https://linkedin.com/in/cbharath508" target="_blank" class="btn btn-ghost"><i class="fab fa-linkedin" style="margin-right:.5rem"></i>LinkedIn</a>
+        <a href="https://github.com/Bharath508-CSE" target="_blank" class="btn btn-ghost"><i class="fab fa-github" style="margin-right:.5rem"></i>GitHub</a>
+      </div>
+    </div>
+    <div class="hero-photo-wrap">
+      <div class="photo-ring-outer">
+        <div class="ring-spin"></div>
+        <div class="ring-mask"></div>
+        <img src="./bharath.png" class="photo-img">
+        <div class="avail-badge"><span class="dot"></span>Open to Opportunities</div>
+        <div class="exp-badge"><i class="fas fa-code"></i>B.Tech CSE &nbsp;·&nbsp; 8.2 GPA</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="sec-inner">
+    <div class="sec-label">About Me</div>
+    <h2 class="sec-title">Who <span>I Am</span></h2>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>I'm a motivated Computer Science Engineering fresher from MITS, Madanapalle with hands-on experience building end-to-end backend systems using Java and Spring Boot. I love the architecture side — designing APIs that are clean, reliable, and scale gracefully.</p>
+        <p>My journey grew through building real projects — a <strong style="color:var(--text)">Ticket Booking System</strong> and an <strong style="color:var(--text)">ATM Management System</strong> — both powered by MySQL and RESTful APIs. I'm deeply familiar with JPA/Hibernate, exception handling, and RESTful web service design.</p>
+        <p>I also built a <strong style="color:var(--text)">Desktop Voice Assistant</strong> in Python during my internship at RRC, Vijayawada, which sharpened my real-time systems thinking. I'm actively targeting Bangalore's IT ecosystem and eager to join a dynamic engineering team.</p>
+        <div style="display:flex;gap:1rem;margin-top:1.8rem;flex-wrap:wrap">
+          <a href="mailto:bharath6202@gmail.com" class="btn btn-primary" style="font-size:.88rem;padding:.65rem 1.4rem"><i class="fas fa-envelope" style="margin-right:.5rem"></i>Email Me</a>
+          <a href="https://github.com/Bharath508-CSE" target="_blank" class="btn btn-ghost" style="font-size:.88rem;padding:.65rem 1.4rem"><i class="fab fa-github" style="margin-right:.5rem"></i>GitHub</a>
+        </div>
+      </div>
+      <div class="stat-grid reveal reveal-d2">
+        <div class="stat-card"><span class="stat-num">8.2</span><div class="stat-lbl">B.Tech CGPA / 10</div></div>
+        <div class="stat-card"><span class="stat-num">3+</span><div class="stat-lbl">Projects Built</div></div>
+        <div class="stat-card"><span class="stat-num">10+</span><div class="stat-lbl">Technologies</div></div>
+        <div class="stat-card"><span class="stat-num">2</span><div class="stat-lbl">Certifications</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="sec-inner">
+    <div class="sec-label">Technical Stack</div>
+    <h2 class="sec-title">What I <span>Work With</span></h2>
+    <div class="skills-outer">
+      <div class="skill-box reveal">
+        <div class="skill-cat-title">Languages</div>
+        <div class="tags">
+          <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="Java"/>Java</span>
+          <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python"/>Python</span>
+          <span class="tag"><i class="fas fa-shield-alt"></i>Exception Handling</span>
+          <span class="tag"><i class="fas fa-filter"></i>Regex</span>
+        </div>
+      </div>
+      <div class="skill-box reveal reveal-d1">
+        <div class="skill-cat-title">Frameworks &amp; Tools</div>
+        <div class="tags">
+          <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg" alt="Spring Boot"/>Spring Boot</span>
+          <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/hibernate/hibernate-plain.svg" alt="Hibernate"/>JPA/Hibernate</span>
+          <span class="tag"><i class="fas fa-exchange-alt"></i>REST APIs</span>
+          <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/eclipse/eclipse-original.svg" alt="Eclipse"/>Eclipse IDE</span>
+          <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postman/postman-original.svg" alt="Postman"/>Postman</span>
+        </div>
+      </div>
+      <div class="skill-box reveal reveal-d2">
+        <div class="skill-cat-title">Web Technologies</div>
+        <div class="tags">
+          <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML5"/>HTML5</span>
+          <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="CSS3"/>CSS3</span>
+          <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JS"/>JavaScript</span>
+        </div>
+      </div>
+      <div class="skill-box reveal reveal-d3">
+        <div class="skill-cat-title">Database &amp; Concepts</div>
+        <div class="tags">
+          <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="MySQL"/>MySQL</span>
+          <span class="tag"><i class="fas fa-cube"></i>OOP</span>
+          <span class="tag"><i class="fas fa-project-diagram"></i>DSA</span>
+          <span class="tag"><i class="fas fa-server"></i>RESTful Services</span>
+          <span class="tag"><i class="fas fa-sitemap"></i>SDLC</span>
+        </div>
+      </div>
+      <div class="skill-box reveal reveal-d4">
+        <div class="skill-cat-title">Python Libraries</div>
+        <div class="tags">
+          <span class="tag"><i class="fas fa-microphone"></i>SpeechRecognition</span>
+          <span class="tag"><i class="fas fa-volume-up"></i>pyttsx3</span>
+          <span class="tag"><i class="fas fa-headphones"></i>PyAudio</span>
+        </div>
+      </div>
+      <div class="skill-box reveal reveal-d4">
+        <div class="skill-cat-title">Dev Tools</div>
+        <div class="tags">
+          <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="Git"/>Git</span>
+          <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="GitHub" style="filter:invert(1)"/>GitHub</span>
+          <span class="tag"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/maven/maven-original.svg" alt="Maven"/>Maven</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- REAL TECH ICON STRIP -->
+    <div class="tech-strip reveal">
+      <div class="tech-strip-title">Technologies I Use</div>
+      <div class="tech-icons">
+        <div class="tech-icon">
+          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="Java"/>
+          <span>Java</span>
+        </div>
+        <div class="tech-icon">
+          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg" alt="Spring Boot"/>
+          <span>Spring Boot</span>
+        </div>
+        <div class="tech-icon">
+          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python"/>
+          <span>Python</span>
+        </div>
+        <div class="tech-icon">
+          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="MySQL"/>
+          <span>MySQL</span>
+        </div>
+        <div class="tech-icon">
+          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/hibernate/hibernate-plain.svg" alt="Hibernate"/>
+          <span>Hibernate</span>
+        </div>
+        <div class="tech-icon">
+          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML5"/>
+          <span>HTML5</span>
+        </div>
+        <div class="tech-icon">
+          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="CSS3"/>
+          <span>CSS3</span>
+        </div>
+        <div class="tech-icon">
+          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JavaScript"/>
+          <span>JavaScript</span>
+        </div>
+        <div class="tech-icon">
+          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postman/postman-original.svg" alt="Postman"/>
+          <span>Postman</span>
+        </div>
+        <div class="tech-icon">
+          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="Git"/>
+          <span>Git</span>
+        </div>
+        <div class="tech-icon">
+          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="GitHub" style="filter:invert(1) brightness(2)"/>
+          <span>GitHub</span>
+        </div>
+        <div class="tech-icon">
+          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/eclipse/eclipse-original.svg" alt="Eclipse"/>
+          <span>Eclipse</span>
+        </div>
+        <div class="tech-icon">
+          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/maven/maven-original.svg" alt="Maven"/>
+          <span>Maven</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="sec-inner">
+    <div class="sec-label">My Work</div>
+    <h2 class="sec-title">Featured <span>Projects</span></h2>
+    <div class="proj-grid">
+      <div class="proj-card reveal">
+        <div class="proj-icon">🎫</div>
+        <div class="proj-title">Ticket Booking System</div>
+        <div class="proj-year">2026 &nbsp;·&nbsp; Certified by Rooman Technologies</div>
+        <p class="proj-desc">A full-featured web-based booking platform with ticket booking, cancellation, and PNR status tracking.</p>
+        <ul class="proj-points">
+          <li>Designed RESTful APIs for secure booking record storage &amp; retrieval in MySQL.</li>
+          <li>Integrated automated PDF ticket generation for downloadable booking confirmations.</li>
+          <li>End-to-end backend with Spring Boot covering full booking lifecycle.</li>
+        </ul>
+        <div class="proj-tech">
+          <span class="tech-chip">Java</span><span class="tech-chip">Spring Boot</span><span class="tech-chip">MySQL</span><span class="tech-chip">REST APIs</span><span class="tech-chip">PDF Gen</span>
+        </div>
+      </div>
+      <div class="proj-card reveal reveal-d1">
+        <div class="proj-icon">🏧</div>
+        <div class="proj-title">ATM Management System</div>
+        <div class="proj-year">2026</div>
+        <p class="proj-desc">Backend system for core banking operations — balance inquiry, deposits, and withdrawals.</p>
+        <ul class="proj-points">
+          <li>JPA/Hibernate ORM for efficient &amp; secure customer account data mapping.</li>
+          <li>RESTful endpoints with validation, transaction management, and exception handling.</li>
+          <li>Tested end-to-end with Postman across all banking operations.</li>
+        </ul>
+        <div class="proj-tech">
+          <span class="tech-chip">Java</span><span class="tech-chip">Spring Boot</span><span class="tech-chip">JPA/Hibernate</span><span class="tech-chip">MySQL</span><span class="tech-chip">Postman</span>
+        </div>
+      </div>
+      <div class="proj-card reveal reveal-d2">
+        <div class="proj-icon">🎙️</div>
+        <div class="proj-title">Desktop Voice Assistant</div>
+        <div class="proj-year">2025 &nbsp;·&nbsp; Internship at RRC, Vijayawada</div>
+        <p class="proj-desc">Python-based voice assistant with real-time speech recognition and text-to-speech synthesis.</p>
+        <ul class="proj-points">
+          <li>Built with pyttsx3 (TTS) and SpeechRecognition + PyAudio for real-time voice interaction.</li>
+          <li>Automated app launching, web searches, and media control via voice commands.</li>
+          <li>Efficient command processing pipeline with minimal latency.</li>
+        </ul>
+        <div class="proj-tech">
+          <span class="tech-chip">Python</span><span class="tech-chip">pyttsx3</span><span class="tech-chip">SpeechRecognition</span><span class="tech-chip">PyAudio</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="sec-inner">
+    <div class="sec-label">Journey</div>
+    <h2 class="sec-title">Experience <span>&amp; Growth</span></h2>
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-role">Desktop Voice Assistant Developer</div>
+        <div class="tl-org">RRC, Vijayawada &nbsp;—&nbsp; Internship</div>
+        <div class="tl-period">2025</div>
+        <div class="tl-body"><ul>
+          <li>Built a Python voice assistant with pyttsx3 (TTS) and SpeechRecognition + PyAudio for real-time interaction.</li>
+          <li>Automated tasks including app launching, web search, and media control via voice commands with efficient command processing.</li>
+        </ul></div>
+      </div>
+      <div class="tl-item reveal reveal-d1">
+        <div class="tl-role">B.Tech — Computer Science &amp; Engineering</div>
+        <div class="tl-org">Madanapalle Institute of Technology &amp; Science (MITS)</div>
+        <div class="tl-period">2023 – 2026 &nbsp;·&nbsp; CGPA: 8.2 / 10</div>
+        <div class="tl-body"><ul>
+          <li>Built full-stack backend projects (Ticket Booking System, ATM Management System) with Spring Boot and MySQL.</li>
+          <li>Deepened expertise in Java, OOP, DSA, REST API design, and JPA/Hibernate ORM.</li>
+          <li>Earned certifications in both backend development projects through Rooman Technologies.</li>
+        </ul></div>
+      </div>
+      <div class="tl-item reveal reveal-d2">
+        <div class="tl-role">Diploma — Computer Engineering</div>
+        <div class="tl-org">Government Polytechnic, Pillari Pattu</div>
+        <div class="tl-period">Graduated 2023 &nbsp;·&nbsp; 71.78%</div>
+        <div class="tl-body"><ul>
+          <li>Built foundational knowledge in computer engineering and programming principles.</li>
+        </ul></div>
+      </div>
+      <div class="tl-item reveal reveal-d3">
+        <div class="tl-role">SSC &nbsp;—&nbsp; Secondary School Certificate</div>
+        <div class="tl-org">Z.P High School, Amudala</div>
+        <div class="tl-period">Graduated 2020 &nbsp;·&nbsp; 84.6%</div>
+        <div class="tl-body"><ul>
+          <li>Scored 84.6%, demonstrating strong academic foundations from the start.</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="sec-inner">
+    <div class="sec-label">Academics</div>
+    <h2 class="sec-title">My <span>Education</span></h2>
+    <div class="edu-grid">
+      <div class="edu-card reveal">
+        <div class="edu-icon">🎓</div>
+        <div class="edu-degree">B.Tech — Computer Science &amp; Engineering</div>
+        <div class="edu-inst">Madanapalle Institute of Technology &amp; Science (MITS)</div>
+        <div class="edu-detail">2023 – 2026 &nbsp;·&nbsp; Madanapalle, Andhra Pradesh</div>
+        <span class="edu-score">CGPA: 8.2 / 10</span>
+      </div>
+      <div class="edu-card reveal reveal-d1">
+        <div class="edu-icon">📘</div>
+        <div class="edu-degree">Diploma — Computer Engineering</div>
+        <div class="edu-inst">Government Polytechnic, Pillari Pattu</div>
+        <div class="edu-detail">Graduated 2023 &nbsp;·&nbsp; Andhra Pradesh</div>
+        <span class="edu-score">71.78%</span>
+      </div>
+      <div class="edu-card reveal reveal-d2">
+        <div class="edu-icon">🏫</div>
+        <div class="edu-degree">Secondary School Certificate (SSC)</div>
+        <div class="edu-inst">Z.P High School, Amudala</div>
+        <div class="edu-detail">Graduated 2020 &nbsp;·&nbsp; Andhra Pradesh</div>
+        <span class="edu-score">84.6%</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="sec-inner">
+    <div class="sec-label">Credentials</div>
+    <h2 class="sec-title">My <span>Certifications</span></h2>
+    <div class="cert-grid">
+      <div class="cert-card reveal">
+        <div class="cert-icon">🎫</div>
+        <div>
+          <div class="cert-name">Ticket Booking System</div>
+          <div class="cert-issuer">Rooman Technologies, Bangalore</div>
+        </div>
+        <span class="cert-badge">✓ Verified</span>
+      </div>
+      <div class="cert-card reveal reveal-d1">
+        <div class="cert-icon">🎙️</div>
+        <div>
+          <div class="cert-name">Desktop Voice Assistant</div>
+          <div class="cert-issuer">RRC, Vijayawada</div>
+        </div>
+        <span class="cert-badge">✓ Verified</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="sec-inner">
+    <div class="sec-label">Let's Talk</div>
+    <h2 class="sec-title">Get <span>In Touch</span></h2>
+    <div class="contact-grid">
+      <div class="reveal">
+        <div class="contact-text">
+          <p>I'm actively looking for fresher IT roles in Bangalore. Whether you have an opportunity, a project, or just want to connect — my inbox is always open!</p>
+        </div>
+        <div class="contact-links">
+          <a href="mailto:bharath6202@gmail.com" class="c-link">
+            <div class="c-link-icon" style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25)"><i class="fas fa-envelope" style="color:#ef4444"></i></div>
+            <div><div style="font-weight:600;font-size:.88rem">Email</div><div style="color:var(--muted);font-size:.81rem">bharath6202@gmail.com</div></div>
+            <i class="fas fa-arrow-right" style="margin-left:auto;color:var(--muted)"></i>
+          </a>
+          <a href="tel:+916305732671" class="c-link">
+            <div class="c-link-icon" style="background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.25)"><i class="fas fa-phone" style="color:#22c55e"></i></div>
+            <div><div style="font-weight:600;font-size:.88rem">Phone</div><div style="color:var(--muted);font-size:.81rem">+91 6305 732 671</div></div>
+            <i class="fas fa-arrow-right" style="margin-left:auto;color:var(--muted)"></i>
+          </a>
+          <a href="https://linkedin.com/in/cbharath508" target="_blank" class="c-link">
+            <div class="c-link-icon" style="background:rgba(10,102,194,.2);border:1px solid rgba(10,102,194,.35)"><i class="fab fa-linkedin" style="color:#0a66c2"></i></div>
+            <div><div style="font-weight:600;font-size:.88rem">LinkedIn</div><div style="color:var(--muted);font-size:.81rem">linkedin.com/in/cbharath508</div></div>
+            <i class="fas fa-external-link-alt" style="margin-left:auto;color:var(--muted)"></i>
+          </a>
+          <a href="https://github.com/Bharath508-CSE" target="_blank" class="c-link">
+            <div class="c-link-icon" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)"><i class="fab fa-github" style="color:var(--text)"></i></div>
+            <div><div style="font-weight:600;font-size:.88rem">GitHub</div><div style="color:var(--muted);font-size:.81rem">github.com/Bharath508-CSE</div></div>
+            <i class="fas fa-external-link-alt" style="margin-left:auto;color:var(--muted)"></i>
+          </a>
+          <a href="https://maps.google.com/?q=Bangalore,Karnataka" target="_blank" class="c-link">
+            <div class="c-link-icon" style="background:rgba(124,110,255,.12);border:1px solid rgba(124,110,255,.25)"><i class="fas fa-map-marker-alt" style="color:var(--accent)"></i></div>
+            <div><div style="font-weight:600;font-size:.88rem">Location</div><div style="color:var(--muted);font-size:.81rem">Bangalore, Karnataka, India</div></div>
+            <i class="fas fa-external-link-alt" style="margin-left:auto;color:var(--muted)"></i>
+          </a>
+        </div>
+      </div>
+      <div class="contact-form reveal reveal-d2">
+        <div class="form-group"><label class="form-label">Your Name</label><input type="text" class="form-input" placeholder="Recruiter / Hiring Manager"/></div>
+        <div class="form-group"><label class="form-label">Company Email</label><input type="email" class="form-input" placeholder="you@company.com"/></div>
+        <div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" placeholder="Tell me about the opportunity..."></textarea></div>
+        <a href="mailto:bharath6202@gmail.com" class="btn btn-primary" style="display:block;text-align:center;width:100%;border:none">
+          <i class="fas fa-paper-plane" style="margin-right:.5rem"></i>Send Message
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-socials">
+    <a href="https://linkedin.com/in/cbharath508" target="_blank"><i class="fab fa-linkedin"></i></a>
+    <a href="https://github.com/Bharath508-CSE" target="_blank"><i class="fab fa-github"></i></a>
+    <a href="mailto:bharath6202@gmail.com"><i class="fas fa-envelope"></i></a>
+    <a href="tel:+916305732671"><i class="fas fa-phone"></i></a>
+  </div>
+  <p>Crafted with ❤️ by <span class="grad-text">C Bharath</span> &nbsp;·&nbsp; Bangalore, Karnataka &nbsp;·&nbsp; 2026</p>
+</footer>
+
+<script>
+// Animated particle canvas
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+function rand(a,b){return a+Math.random()*(b-a);}
+class Particle{
+  constructor(){this.reset();}
+  reset(){
+    this.x=rand(0,W);this.y=rand(0,H);
+    this.r=rand(1,2.5);this.vx=rand(-.18,.18);this.vy=rand(-.18,.18);
+    this.alpha=rand(.08,.45);this.color=Math.random()<.5?'124,110,255':'34,211,238';
+  }
+  update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset();}
+  draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(${this.color},${this.alpha})`;ctx.fill();}
+}
+for(let i=0;i<90;i++)particles.push(new Particle());
+function animate(){
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{p.update();p.draw();});
+  for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){
+    const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+    const d=Math.sqrt(dx*dx+dy*dy);
+    if(d<110){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle=`rgba(124,110,255,${.06*(1-d/110)})`;ctx.lineWidth=.7;ctx.stroke();}
+  }
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Scroll reveal
+const io = new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// Nav active highlight
+const secs=document.querySelectorAll('section[id]');
+const navAs=document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll',()=>{
+  let cur='';
+  secs.forEach(s=>{if(window.scrollY>=s.offsetTop-160)cur=s.id;});
+  navAs.forEach(a=>{
+    if(a.getAttribute('href')==='#'+cur){a.style.color='#fff';}
+    else{a.style.color='';}
+  });
+});
+
+// Mobile menu
+function toggleMobile(){document.getElementById('mobileMenu').classList.toggle('open');}
+function closeMobile(){document.getElementById('mobileMenu').classList.remove('open');}
+</script>
+</body>
+</html>
